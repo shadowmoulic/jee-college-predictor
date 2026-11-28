@@ -137,6 +137,15 @@ export function hasHistoricalCollege(id: string) {
   return historicalCampusIds.has(id);
 }
 
+export function getCutoffGuideParams(year?: 2026) {
+  return Array.from(getCutoffGuides().values())
+    .filter(guide => guide.year === year)
+    .map(guide => {
+      const segments = guide.path.split("/");
+      return { group: segments[segments.length - 2], program: segments[segments.length - 1] };
+    });
+}
+
 export function getCampusCutoffLinks(id: string) {
   return [...getCutoffGuides().values()].filter(guide =>
     guide.kind !== "comparison" && guide.rows[0].collegeId === id

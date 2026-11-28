@@ -7,8 +7,15 @@ import CollegeFAQs from "@/components/college/CollegeFAQs";
 
 import { notFound } from "next/navigation";
 import { getCollegeDetail } from "@/lib/college-detail";
+import { getJosaaColleges } from "@/lib/josaa-colleges";
 import { Breadcrumbs, JsonLd } from "@/components/seo/JsonLd";
 import { collegeEntity, siteUrl } from "@/lib/site";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return Array.from(getJosaaColleges().keys(), id => ({ id }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
