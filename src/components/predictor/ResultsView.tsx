@@ -314,8 +314,7 @@ export default function ResultsView({
             <div className={styles.notesTitle}>Important Notes:</div>
             <ul className={styles.notesList}>
               <li>
-                Closing Ranks are based on <strong>JoSAA 2025 — Round 6</strong>{" "}
-                (Opening Ranks from Round 1)
+                The predictor uses the earliest available opening rank and latest available closing rank for each seat pool.
               </li>
               <li>
                 OPEN seat ranks represent CRL. EWS, OBC-NCL, SC, ST represent respective

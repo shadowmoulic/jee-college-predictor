@@ -11,13 +11,13 @@ import {
   isProgramCS,
   isProgramCore,
 } from "../../data";
-import { get2025BranchCutoffs } from "@/lib/josaa-data";
+import { getPredictionBranchCutoffs } from "@/lib/josaa-data";
 import { getPlacementForCollege } from "@/lib/placement-data";
 
 /**
  * Three-tier admission probability using Round-1 Opening and Round-6 Closing rank.
  *
- * LOW    — rank > closingRank (outside the 2025 cutoff entirely)
+ * LOW    — rank > closingRank (outside the latest available cutoff entirely)
  * HIGH   — rank ≤ openingRank (better than Round-1 OR → virtually guaranteed)
  *          OR in the top 60 % of the OR→CR window (safety cushion ≥ 40 %)
  * MEDIUM — in the bottom 40 % of the OR→CR window (risky but still within cutoff)
@@ -116,8 +116,8 @@ export async function GET(request: NextRequest) {
       return false;
     };
 
-    // ─── Load records — 2025 final round, deduplicated ────────────────────
-    const allRecords = get2025BranchCutoffs();
+    // ─── Load cutoffs by seat pool ────────────────────
+    const allRecords = getPredictionBranchCutoffs();
 
     // Step 1: Filter records that match category/gender/quota/exam (ignore rank for now)
     const validRecords = allRecords.filter((r: JoSAARecord) => {
@@ -191,7 +191,7 @@ export async function GET(request: NextRequest) {
         finalRecordsForInst.push(reachBranch);
       }
 
-      // Build branches with HIGH / MEDIUM / LOW label from 2025 closing rank
+      // Build branches with HIGH / MEDIUM / LOW label from the latest available closing rank
       let branches: BranchWithProb[] = finalRecordsForInst.map((r) => ({
         name: r.program,
         degree: r.degree,
@@ -333,7 +333,7 @@ export async function GET(request: NextRequest) {
       colleges: filtered,
       totalBranchesCount,
       totalCollegesCount,
-      dataSource: allRecords.length > 0 ? "JoSAA 2025 (R1 OR → R6 CR)" : "JoSAA (sample data)",
+      dataSource: allRecords.length > 0 ? `JoSAA ${allRecords[0].year}` : "JoSAA data unavailable",
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";

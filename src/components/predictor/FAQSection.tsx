@@ -16,7 +16,7 @@ const FAQ_ITEMS: FAQItem[] = [
   },
   {
     question: "How does the JEE College Predictor estimate admission chances?",
-    answer: "The predictor compares your rank with JoSAA 2025 opening and closing ranks from the latest available round for a matching program and seat pool. It uses 2024 data when 2025 data is unavailable for that match. Actual allotments depend on the current round, seat availability and candidate choices.",
+    answer: "The predictor compares your rank with JoSAA 2026 cutoffs for a matching program and seat pool. It uses the earliest available opening rank and latest available closing rank for each match. Actual allotments depend on the current round, seat availability and candidate choices.",
   },
   {
     question: "Should I enter my category rank or CRL?",

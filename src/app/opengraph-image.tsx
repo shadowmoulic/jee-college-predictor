@@ -99,12 +99,12 @@ export default function OGImage() {
             lineHeight: 1.5,
           }}
         >
-          Free rank-based estimates for IITs, NITs, IIITs & GFTIs — based on official JoSAA 2025 cutoff data.
+          Free rank-based estimates for IITs, NITs, IIITs & GFTIs — based on official JoSAA 2026 cutoff data.
         </div>
 
         {/* Feature pills */}
         <div style={{ display: "flex", gap: "16px" }}>
-          {["IITs", "NITs", "IIITs", "GFTIs", "JoSAA 2025 Data"].map((label) => (
+          {["IITs", "NITs", "IIITs", "GFTIs", "JoSAA 2026 Data"].map((label) => (
             <div
               key={label}
               style={{

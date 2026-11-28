@@ -13,8 +13,10 @@ import { readFileSync, existsSync, readdirSync } from "fs";
 import { join } from "path";
 import { JoSAARecord } from "@/app/data";
 import { parseJosaaCSV, parse2025RoundCSV } from "./csv-parser";
+import { clearJosaa2026Cache, getJosaa2026Data } from "./josaa-2026";
 
 let _cache: JoSAARecord[] | null = null;
+let _branchCutoffs: JoSAARecord[] | null = null;
 let _dataSource = "unknown";
 
 /** Load and merge all 2025_round*.csv files from the data directory */
@@ -114,29 +116,27 @@ export function getDataSource(): string {
 /** Clear cache — used after a fresh scrape so new data is loaded on next request */
 export function clearDataCache(): void {
   _cache = null;
+  _branchCutoffs = null;
+  clearJosaa2026Cache();
   _dataSource = "unknown";
 }
 
 /**
  * Returns one record per branch slot for the prediction engine.
  *
- * openingRank = Round 1 opening rank (first seat allotted — most competitive)
- * closingRank = Round 6 closing rank (last seat filled — the actual cutoff)
- *
- * For 2025 data, the round CSVs are cumulative for IITs (each file contains
- * all rounds up to N) and per-round for NITs/IIITs/GFTIs, so after loading
- * we have records for all 6 rounds per branch slot.
- *
- * Falls back to latest-year final-round data if no 2025 round data is loaded.
+ * Uses the earliest available opening rank and latest available closing rank
+ * for each slot. Falls back to historical data when 2026 files are unavailable.
  */
-export function get2025BranchCutoffs(): JoSAARecord[] {
-  const all = getJosaaData();
+export function getPredictionBranchCutoffs(): readonly JoSAARecord[] {
+  if (_branchCutoffs) return _branchCutoffs;
+  const records2026 = getJosaa2026Data();
+  const all = records2026.length ? records2026 : getJosaaData();
   if (all.length === 0) return [];
 
-  const in2025 = all.filter(r => r.year === 2025);
+  const roundRecords = records2026.length ? records2026 : all.filter(r => r.year === 2025);
 
   // No 2025 round data — fall back to whatever year is available
-  if (in2025.length === 0) {
+  if (roundRecords.length === 0) {
     const latestYear = all.reduce((max, r) => (r.year > max ? r.year : max), 0);
     const inYear = all.filter(r => r.year === latestYear);
     const latestRound = inYear.reduce((max, r) => (r.round > max ? r.round : max), 0);
@@ -147,12 +147,13 @@ export function get2025BranchCutoffs(): JoSAARecord[] {
       const key = `${r.institute}|${r.program}|${r.degree}|${r.quota}|${r.seatType}|${r.gender}`;
       if (!seen.has(key)) { seen.add(key); deduped.push(r); }
     }
-    return deduped;
+    _branchCutoffs = deduped;
+    return _branchCutoffs;
   }
 
-  // Group all 2025 records by branch slot
+  // Group records by branch slot
   const slotMap = new Map<string, JoSAARecord[]>();
-  for (const r of in2025) {
+  for (const r of roundRecords) {
     const key = `${r.institute}|${r.program}|${r.degree}|${r.quota}|${r.seatType}|${r.gender}`;
     const bucket = slotMap.get(key);
     if (bucket) bucket.push(r);
@@ -175,7 +176,8 @@ export function get2025BranchCutoffs(): JoSAARecord[] {
     });
   }
 
-  return result;
+  _branchCutoffs = result;
+  return _branchCutoffs;
 }
 
 /**

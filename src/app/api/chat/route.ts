@@ -1,6 +1,6 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { streamText } from "ai";
-import { get2025BranchCutoffs } from "@/lib/josaa-data";
+import { getPredictionBranchCutoffs } from "@/lib/josaa-data";
 import { CATEGORY_TO_SEAT_TYPE } from "../../data";
 
 export const maxDuration = 30;
@@ -69,7 +69,7 @@ function getLocalPredictions(
     return false;
   };
 
-  const allRecords = get2025BranchCutoffs();
+  const allRecords = getPredictionBranchCutoffs();
   const validRecords = allRecords.filter((r: any) => {
     if (exam === "JEE Advanced" && r.instituteType !== "IIT") return false;
     if (exam === "JEE Main" && r.instituteType === "IIT") return false;
@@ -226,7 +226,7 @@ function formatResultsContext(resultsContext: PredictedCollege[]): string {
     `  • [${item.type ?? "?"}] ${item.college} | ${item.name} | OR:${item.openingRank?.toLocaleString()} CR:${item.closingRank?.toLocaleString()} | ${item.quota ?? "AI"}/${item.seatType ?? "OPEN"}`;
 
   const lines: string[] = [
-    `=== REAL JoSAA 2025 DATA — ${resultsContext.length} colleges matched ===`,
+    `=== PREDICTION RESULTS — ${resultsContext.length} colleges matched ===`,
     `HIGH PROBABILITY BRANCHES (${high.length} total):`,
     ...high.slice(0, 20).map(formatRow),
     high.length > 20 ? `  ... and ${high.length - 20} more HIGH branches` : "",
@@ -292,7 +292,7 @@ State the single best branch and WHY: consider branch reputation, career versati
 
 If the profile has NO rank yet (e.g. "Not Provided"), respond warmly like:
 "Welcome! I am AI Counsellor, your expert JoSAA counseling partner. 🎓
-To fetch your custom JoSAA 2025 college recommendations and admission probabilities immediately, could you please tell me:
+To fetch your custom JoSAA college recommendations and admission probabilities immediately, could you please tell me:
 1. **Your JEE Rank** (CRL or Category Rank)
 2. **Which exam** (JEE Main or JEE Advanced)
 3. **Your category** (General, OBC-NCL, SC, ST, EWS)
@@ -308,7 +308,7 @@ Do NOT skip this response flow.
 **Data integrity**
 ${hasData
   ? `- Use ONLY the cutoff numbers from the data section above. Never invent ranks.
-- Cite "JoSAA 2025 data" when giving specific numbers.
+- Cite JoSAA cutoff data when giving specific numbers. Only name a year when it is explicitly available in the supplied data.
 - If asked about a college not in the data, say "That college didn't appear in your matched results — verify at josaa.nic.in."`
   : `- You have NO prediction data. Do NOT invent cutoffs, packages, or college names.
 - Tell the student to share their details right here in the chat to predict.`}

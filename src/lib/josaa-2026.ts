@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import type { JoSAARecord } from "@/app/data";
 import { parse2026RoundCSV } from "./csv-parser";
@@ -9,11 +9,18 @@ let roundLabel: string | undefined;
 export function getJosaa2026Data() {
   if (records) return records;
   const dir = join(process.cwd(), "data");
-  records = readdirSync(dir).flatMap(file => {
+  if (!existsSync(dir)) return [];
+  const loaded = readdirSync(dir).flatMap(file => {
     const match = /^2026_round([1-9]\d*)\.csv$/i.exec(file);
     return match ? parse2026RoundCSV(readFileSync(join(dir, file), "utf8"), Number(match[1])) : [];
   });
-  return records;
+  if (loaded.length) records = loaded;
+  return loaded;
+}
+
+export function clearJosaa2026Cache() {
+  records = undefined;
+  roundLabel = undefined;
 }
 
 export function get2026RoundLabel() {

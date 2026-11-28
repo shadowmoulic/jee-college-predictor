@@ -5,7 +5,7 @@ export default function HeroSection() {
   return (
     <div className={styles.heroLeft}>
       <div className={styles.heroBadge}>
-        <span className={styles.badgeHighlight}>2025 Data</span>
+        <span className={styles.badgeHighlight}>2026 Data</span>
         <span className={styles.badgeText}>Historical JoSAA opening and closing ranks</span>
       </div>
       <h1>JEE College Predictor 2027</h1>
@@ -19,7 +19,7 @@ export default function HeroSection() {
       <div className={styles.featuresList}>
         {[
           "Completely FREE to use",
-          "Based on official JoSAA 2025 data — IITs, NITs & IIITs",
+          "Based on official JoSAA 2026 data — IITs, NITs & IIITs",
           "Explore branch cutoffs and available placement figures",
         ].map((feature) => (
           <div className={styles.featureItem} key={feature}>
