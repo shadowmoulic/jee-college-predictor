@@ -4,11 +4,14 @@ import { FaqJsonLd } from "@/components/seo/JsonLd";
 import { useState } from "react";
 import styles from "../predictor/FAQSection.module.css";
 
+function placementSummary(average?: string, highest?: string, rate?: string) {
+  return [average && `${average} average package`, highest && `${highest} highest package`, rate && `${rate} placement rate`]
+    .filter(Boolean).join(", ") || "placement figures unavailable";
+}
+
 interface CompareFAQsProps {
   c1Short: string;
   c2Short: string;
-  c1Name: string;
-  c2Name: string;
   fee1?: string;
   fee2?: string;
   avgPackage1?: string;
@@ -22,8 +25,6 @@ interface CompareFAQsProps {
 export default function CompareFAQs({
   c1Short,
   c2Short,
-  c1Name,
-  c2Name,
   fee1,
   fee2,
   avgPackage1,
@@ -42,7 +43,7 @@ export default function CompareFAQs({
   const faqItems = [
     {
       question: `Which is better for placements: ${c1Short} or ${c2Short}?`,
-      answer: `${c1Short} reports an average salary package of ${avgPackage1 || "N/A"} with the highest package reaching ${highestPackage1 || "N/A"}${placementRate1 ? ` and a placement rate of ${placementRate1}` : ""}. In comparison, ${c2Short} has an average package of ${avgPackage2 || "N/A"} and a highest package of ${highestPackage2 || "N/A"}${placementRate2 ? ` with a placement rate of ${placementRate2}` : ""}. Check the reporting year and compare the same placement metric. Branch-level outcomes can differ from institute-wide figures.`,
+      answer: `${c1Short}: ${placementSummary(avgPackage1, highestPackage1, placementRate1)}. ${c2Short}: ${placementSummary(avgPackage2, highestPackage2, placementRate2)}. Check the reporting year and compare the same placement metric. Branch-level outcomes can differ from institute-wide figures.`,
     },
     {
       question: `How do the B.Tech fees compare between ${c1Short} and ${c2Short}?`,
@@ -50,7 +51,7 @@ export default function CompareFAQs({
     },
     {
       question: `Which institute has tougher JoSAA cutoff ranks: ${c1Short} or ${c2Short}?`,
-      answer: `The lower numerical closing rank indicates the more selective option for a matching program, year, round, quota, seat category and gender pool. Use the cutoff tables to compare those settings for your preferred branch.`,
+      answer: `The lower numerical closing rank indicates the more selective option for a matching exam, program, year, round, quota, seat category and gender pool. Use the cutoff tables to compare those settings for your preferred branch.`,
     },
   ];
 

@@ -1,10 +1,11 @@
-import { getJosaaColleges } from "@/lib/josaa-colleges";
+import { getComparisonSlug, getCurrentComparisonColleges } from "@/lib/college-comparisons";
 import { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs, JsonLd } from "@/components/seo/JsonLd";
 import { siteUrl } from "@/lib/site";
 import CompareSelector from "@/components/compare/CompareSelector";
 import { getInstituteId, TOP_10_IITS } from "@/app/data";
+import BookCallButton from "@/components/layout/BookCallButton";
 
 export const metadata: Metadata = {
   title: "Compare JoSAA Colleges by Cutoffs, Fees & Placements",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   openGraph: {
     url: siteUrl("/compare"),
     title: "Compare JoSAA Colleges by Cutoffs, Fees & Placements",
-    description: "Side-by-side comparison of IITs, NITs, and IIITs.",
+    description: "Side-by-side comparisons of IITs, NITs, IIITs, and GFTIs.",
   },
   alternates: {
     canonical: siteUrl("/compare"),
@@ -20,18 +21,8 @@ export const metadata: Metadata = {
 };
 
 export default function ComparePage() {
-  const records = [...getJosaaColleges().values()].map(entries => entries[0]);
-  const uniqueCollegesMap = new Map<string, string>();
-  
-  records.forEach(r => {
-    uniqueCollegesMap.set(getInstituteId(r.institute), r.institute);
-  });
+  const colleges = getCurrentComparisonColleges().sort((a, b) => a.name.localeCompare(b.name));
 
-  const colleges = Array.from(uniqueCollegesMap.entries())
-    .map(([id, name]) => ({ id, name }))
-    .sort((a, b) => a.name.localeCompare(b.name));
-
-  // Generate some popular combos for SEO link juice
   const topIitNames = Array.from(TOP_10_IITS).slice(0, 5); // Top 5 IITs
   const topIits = topIitNames.map(name => ({ id: getInstituteId(name), name }));
   
@@ -41,7 +32,7 @@ export default function ComparePage() {
       popularComparisons.push({
         c1: topIits[i],
         c2: topIits[j],
-        slug: `${topIits[i].id}-vs-${topIits[j].id}`
+        slug: getComparisonSlug(topIits[i].id, topIits[j].id)
       });
     }
   }
@@ -68,10 +59,10 @@ export default function ComparePage() {
         textAlign: "center",
       }}>
         <h1 style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)", fontWeight: 800, margin: "0 0 1rem", lineHeight: 1.2 }}>
-          College Face-Off
+          Compare JoSAA Colleges
         </h1>
         <p style={{ color: "rgba(255,255,255,0.8)", fontSize: "1.1rem", maxWidth: "600px", margin: "0 auto 0" }}>
-          Compare JoSAA colleges side-by-side. See cutoffs, placement rates, and fees to make the right choice for your future.
+          Choose any two of the {colleges.length} institutes in our 2026 JoSAA data. Compare branch cutoffs, fees, and available placement figures.
         </p>
       </div>
 
@@ -117,6 +108,11 @@ export default function ComparePage() {
             ))}
           </div>
         </div>
+        <section style={{ marginTop: "3rem" }}>
+          <h2>Build your JoSAA choice list with Sayak</h2>
+          <p>Bring your rank, seat category, and preferred branches for personalized one-on-one counselling.</p>
+          <BookCallButton inline label="Book a one-on-one call with Sayak" />
+        </section>
         <p style={{ marginTop: "2rem" }}><Link href="/predictor-comparisons">Compare JEE predictor tools, including Shiksha and Careers360</Link></p>
       </main>
     </div>

@@ -36,8 +36,9 @@ export default function CompareSelector({ colleges }: Props) {
       
       <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", alignItems: "flex-end" }}>
         <div style={{ flex: "1 1 300px" }}>
-          <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, color: "var(--text-secondary)", marginBottom: "8px", textTransform: "uppercase" }}>College 1</label>
+          <label htmlFor="compare-first" style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, color: "var(--text-secondary)", marginBottom: "8px", textTransform: "uppercase" }}>College 1</label>
           <select
+            id="compare-first"
             value={col1}
             onChange={(e) => setCol1(e.target.value)}
             style={{ width: "100%", padding: "12px", borderRadius: "10px", border: "2px solid var(--border)", fontSize: "1rem" }}
@@ -52,8 +53,9 @@ export default function CompareSelector({ colleges }: Props) {
         <div style={{ fontWeight: 800, color: "var(--text-muted)", fontSize: "1.2rem", padding: "12px 0" }}>VS</div>
 
         <div style={{ flex: "1 1 300px" }}>
-          <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, color: "var(--text-secondary)", marginBottom: "8px", textTransform: "uppercase" }}>College 2</label>
+          <label htmlFor="compare-second" style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, color: "var(--text-secondary)", marginBottom: "8px", textTransform: "uppercase" }}>College 2</label>
           <select
+            id="compare-second"
             value={col2}
             onChange={(e) => setCol2(e.target.value)}
             style={{ width: "100%", padding: "12px", borderRadius: "10px", border: "2px solid var(--border)", fontSize: "1rem" }}

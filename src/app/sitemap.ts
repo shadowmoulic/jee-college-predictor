@@ -1,7 +1,7 @@
 import { getCutoffGuides } from "@/lib/cutoff-guides";
 import { siteUrl } from "@/lib/site";
 import { MetadataRoute } from 'next';
-import { getPopularCompareSlugs } from '@/lib/josaa-data';
+import { getComparisonSlugs } from '@/lib/college-comparisons';
 import { getJosaaColleges } from '@/lib/josaa-colleges';
 import { getYearComparisons } from '@/lib/cutoff-year-comparisons';
 
@@ -28,9 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: siteUrl(`/college/${id}`),
   }));
 
-  // 3. Top Compare routes (Programmatic SEO)
-  const compareSlugs = new Set(getPopularCompareSlugs());
-  const compareRoutes: MetadataRoute.Sitemap = [...compareSlugs].map(slug => ({
+  const compareRoutes: MetadataRoute.Sitemap = getComparisonSlugs().map(slug => ({
     url: siteUrl(`/compare/${slug}`),
   }));
 

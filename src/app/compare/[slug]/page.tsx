@@ -1,212 +1,189 @@
-import { getJosaaColleges } from "@/lib/josaa-colleges";
-import { AdmissionGuide } from "@/components/seo/AdmissionGuide";
-import { getCampusCutoffLinks } from "@/lib/cutoff-guides";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound, permanentRedirect } from "next/navigation";
+import { AdmissionGuide } from "@/components/seo/AdmissionGuide";
 import { Breadcrumbs, JsonLd } from "@/components/seo/JsonLd";
-import { collegeEntity, siteUrl } from "@/lib/site";
-import { Metadata } from "next";
-import { getPopularCompareSlugs } from "@/lib/josaa-data";
-import { getLatestCutoffs } from "@/lib/college-detail";
-import { getPlacementForCollege } from "@/lib/placement-data";
-import { notFound } from "next/navigation";
 import CollegeCutoffTable from "@/components/college/CollegeCutoffTable";
 import CompareFAQs from "@/components/compare/CompareFAQs";
+import BookCallButton from "@/components/layout/BookCallButton";
+import { getCampusCutoffLinks } from "@/lib/cutoff-guides";
+import { getCollegeDetail } from "@/lib/college-detail";
+import { getPopularCompareSlugs } from "@/lib/josaa-data";
+import { resolveComparisonSlug } from "@/lib/college-comparisons";
+import { collegeEntity, siteUrl } from "@/lib/site";
+import styles from "@/app/cutoffs/cutoffs.module.css";
 
-export async function generateStaticParams() {
-  const slugs = getPopularCompareSlugs();
-  return slugs.map(slug => ({ slug }));
+type Props = { params: Promise<{ slug: string }> };
+type College = NonNullable<ReturnType<typeof getCollegeDetail>>;
+
+export const dynamic = "force-static";
+
+export function generateStaticParams() {
+  return getPopularCompareSlugs().filter(slug => resolveComparisonSlug(slug)?.canonical === slug).map(slug => ({ slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params;
-  const parts = slug.split("-vs-");
-  if (parts.length !== 2) return { title: "College Comparison" };
-
-  const [id1, id2] = parts;
-  const all = getJosaaColleges();
-  
-  const c1Record = all.get(id1)?.[0];
-  const c2Record = all.get(id2)?.[0];
-
-  if (!c1Record || !c2Record) return { title: "College Comparison" };
-
-  const name1 = c1Record.instituteShort || c1Record.institute.replace("Indian Institute of Technology", "IIT");
-  const name2 = c2Record.instituteShort || c2Record.institute.replace("Indian Institute of Technology", "IIT");
-
-  return {
-    title: `${name1} vs ${name2}: Cutoffs, Fees & Placements`,
-    description: `Compare historical JoSAA opening and closing ranks and available placement and fee figures for ${name1} and ${name2}.`,
-    openGraph: {
-      url: siteUrl(`/compare/${slug}`),
-      title: `${name1} vs ${name2}: Cutoffs, Fees & Placements`,
-      description: `Side-by-side analysis of ${name1} and ${name2} for JEE aspirants.`,
-    },
-    alternates: {
-      canonical: siteUrl(`/compare/${slug}`),
-    }
-  };
+function getComparison(slug: string) {
+  const pair = resolveComparisonSlug(slug);
+  if (!pair) notFound();
+  if (slug !== pair.canonical) permanentRedirect(`/compare/${pair.canonical}`);
+  const first = getCollegeDetail(pair.id1);
+  const second = getCollegeDetail(pair.id2);
+  if (!first || !second) notFound();
+  return { first, second };
 }
 
-export default async function CompareSlugPage({ params }: { params: Promise<{ slug: string }> }) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const parts = slug.split("-vs-");
-  
-  if (parts.length !== 2) {
-    notFound();
-  }
+  const { first, second } = getComparison(slug);
+  const title = `${first.shortName || first.name} vs ${second.shortName || second.name}: Cutoffs, Fees & Placements`;
+  const description = `Compare JoSAA branch cutoffs, fees, and available placement figures for ${first.name} and ${second.name}.`;
+  const url = siteUrl(`/compare/${slug}`);
+  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url } };
+}
 
-  const [id1, id2] = parts;
-  const all = getJosaaColleges();
+const rank = new Intl.NumberFormat("en-IN");
+const bachelorOfTechnology = /^(4 years?,\s*)?bachelor of technology$/i;
 
-  const records1 = all.get(id1) ?? [];
-  const records2 = all.get(id2) ?? [];
+function branchCutoffs(college: College) {
+  const quota = college.instituteType === "NIT" ? "OS" : "AI";
+  return college.cutoffs.filter(row => row.quota === quota && row.seatType === "OPEN" &&
+    row.gender === "Gender-Neutral" && bachelorOfTechnology.test(row.degree.trim()) &&
+    row.openingRank > 0 && row.closingRank >= row.openingRank);
+}
 
-  if (records1.length === 0 || records2.length === 0) {
-    notFound();
-  }
+function cutoffContext(college: College) {
+  const exam = college.instituteType === "IIT" ? "JEE Advanced" : "JEE Main";
+  const quota = college.instituteType === "NIT" ? "Other State" : "All India";
+  return `${exam}, ${quota}, ${college.dataYear} Round ${college.dataRound}`;
+}
 
-  const c1Info = records1[0];
-  const c2Info = records2[0];
+function annualFee(college: College) {
+  return college.placement?.annualFee?.match(/^\d/) ? college.placement.annualFee : undefined;
+}
 
-  const placement1 = getPlacementForCollege(c1Info.institute);
-  const placement2 = getPlacementForCollege(c2Info.institute);
+export default async function CompareSlugPage({ params }: Props) {
+  const { slug } = await params;
+  const { first, second } = getComparison(slug);
+  const colleges = [first, second];
+  const [name1, name2] = colleges.map(college => college.shortName || college.name);
+  const heading = `${name1} vs ${name2}`;
+  const path = `/compare/${slug}`;
 
-  const { cutoffs: cutoffs1, dataYear: year1, dataRound: round1 } = getLatestCutoffs(records1);
-  const { cutoffs: cutoffs2, dataYear: year2, dataRound: round2 } = getLatestCutoffs(records2);
+  const secondByProgram = new Map(branchCutoffs(second).map(row => [row.program.trim().toLowerCase(), row]));
+  const sharedPrograms = branchCutoffs(first).flatMap(left => {
+    const right = secondByProgram.get(left.program.trim().toLowerCase());
+    return right ? [{ left, right }] : [];
+  });
+  const contextsMatch = cutoffContext(first) === cutoffContext(second);
 
-  const c1Name = c1Info.institute;
-  const c2Name = c2Info.institute;
-  const c1Short = c1Info.instituteShort || c1Name.replace("Indian Institute of Technology", "IIT");
-  const c2Short = c2Info.instituteShort || c2Name.replace("Indian Institute of Technology", "IIT");
+  const metrics: [string, (college: College) => string | number | undefined][] = [
+    ["Institute type", college => college.instituteType],
+    ["Location", college => college.state],
+    ["Annual fee estimate", college => annualFee(college) ? `₹${annualFee(college)}` : undefined],
+    ["Median package", college => college.placement?.medianPackage],
+    ["Average package", college => college.placement?.avgPackage],
+    ["Highest package", college => college.placement?.highestPackage],
+    ["Placement rate", college => college.placement?.placementRate],
+    ["Placement data year", college => college.placement?.dataYear],
+    ["Placement data source", college => college.placement?.source],
+  ];
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--surface-2)" }}>
-      <Breadcrumbs items={[["Home", "/"], ["All Comparisons", "/compare"], [`${c1Short} vs ${c2Short}`, `/compare/${slug}`]]} />
+    <main className={styles.main}>
+      <Breadcrumbs items={[["Home", "/"], ["Compare JoSAA Colleges", "/compare"], [heading, path]]} />
       <JsonLd data={{
         "@type": "WebPage",
-        url: siteUrl(`/compare/${slug}`),
-        name: `${c1Short} vs ${c2Short}`,
-        about: [collegeEntity(id1, c1Name, c1Short), collegeEntity(id2, c2Name, c2Short)],
+        url: siteUrl(path),
+        name: heading,
+        about: colleges.map(college => collegeEntity(college.id, college.name, college.shortName, college.state)),
       }} />
+      <Link href="/compare">← Compare two other colleges</Link>
+      <h1>{heading}</h1>
+      <p>Compare JoSAA branch cutoffs, fees, and available placement figures for {first.name} and {second.name}.</p>
+      <BookCallButton inline label="Book a one-on-one call with Sayak" />
 
-      <div style={{
-        background: "linear-gradient(135deg, #104332 0%, #176044 50%, #1a7350 100%)",
-        padding: "clamp(2rem, 5vw, 4rem) clamp(1rem, 5vw, 2.5rem)",
-        color: "#fff",
-      }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", textAlign: "center" }}>
-          <div style={{ display: "inline-flex", gap: "0.75rem", marginBottom: "1rem", alignItems: "center" }}>
-            <Link href="/compare" style={{ color: "rgba(255,255,255,0.75)", fontSize: "0.88rem", fontWeight: 600, textDecoration: "none" }}>
-              ← All Comparisons
-            </Link>
-          </div>
-          <h1 style={{ fontSize: "clamp(1.5rem, 4vw, 2.5rem)", fontWeight: 800, lineHeight: 1.2, margin: "0" }}>
-            <span style={{ color: "#a7f3d0" }}>{c1Short}</span> <span style={{ opacity: 0.6 }}>vs</span> <span style={{ color: "#fca5a5" }}>{c2Short}</span>
-          </h1>
-          <p style={{ color: "rgba(255,255,255,0.8)", fontSize: "1rem", margin: "1rem 0 0" }}>
-            In-depth analysis of placements, JoSAA cutoffs, and fees.
-          </p>
-        </div>
+      <h2>Fees, placements, and campus details</h2>
+      <div className={styles.table} role="region" aria-label="Institute comparison" tabIndex={0}>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Metric</th>
+              {colleges.map(college => <th scope="col" key={college.id}>
+                <Link href={`/college/${college.id}`}>{college.shortName || college.name}</Link>
+              </th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {metrics.map(([label, value]) => <tr key={label}>
+              <th scope="row">{label}</th>
+              {colleges.map(college => <td key={college.id}>{value(college) || "Unavailable"}</td>)}
+            </tr>)}
+          </tbody>
+        </table>
       </div>
+      <p>Confirm current fees with each institute. Placement figures can cover different years or student groups.</p>
 
-      <main style={{ maxWidth: 1200, margin: "0 auto", padding: "2.5rem 1.5rem 5rem" }}>
-        
-        {/* Head-to-head Stats */}
-        <div style={{
-          display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: "1rem",
-          background: "#fff", padding: "2rem", borderRadius: "20px",
-          boxShadow: "var(--shadow-sm)", border: "1px solid var(--border)",
-          marginBottom: "3rem", alignItems: "center"
-        }}>
-          {/* College 1 */}
-          <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: "0.75rem", fontWeight: 800, color: "var(--brand)", background: "var(--brand-soft)", display: "inline-block", padding: "4px 10px", borderRadius: "10px", marginBottom: "0.5rem" }}>{c1Info.instituteType}</div>
-            <h3 style={{ fontSize: "1.2rem", fontWeight: 800, margin: "0 0 0.25rem", color: "var(--text)" }}>{c1Short}</h3>
-            <div style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginBottom: "1.5rem" }}>{c1Info.state}</div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-              <div>
-                <div style={{ fontSize: "0.75rem", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700 }}>Avg Package</div>
-                <div style={{ fontSize: "1.2rem", fontWeight: 800, color: "var(--text)" }}>{placement1?.avgPackage || "N/A"}</div>
-              </div>
-              <div>
-                <div style={{ fontSize: "0.75rem", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700 }}>Highest Package</div>
-                <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "var(--text)" }}>{placement1?.highestPackage || "N/A"}</div>
-              </div>
-              <div>
-                <div style={{ fontSize: "0.75rem", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700 }}>Course Fee</div>
-                <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "var(--text)" }}>₹{c1Info.courseFee}/yr</div>
-              </div>
-            </div>
+      {sharedPrograms.length > 0 && (
+        <section>
+          <h2>Shared B.Tech branches at {name1} and {name2}</h2>
+          <p>Closing ranks for OPEN, gender-neutral seats. {contextsMatch
+            ? "Both columns use the same exam, quota, year, and round."
+            : "Use each column with its own exam, quota, year, and round when checking your rank."}</p>
+          <div className={styles.table} role="region" aria-label="Shared B.Tech branch closing ranks" tabIndex={0}>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Branch</th>
+                  {colleges.map(college => <th scope="col" key={college.id}>
+                    {college.shortName || college.name}<br /><small>{cutoffContext(college)}</small>
+                  </th>)}
+                  {contextsMatch && <th scope="col">Absolute rank gap</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {sharedPrograms.map(({ left, right }) => (
+                  <tr key={left.program}>
+                    <th scope="row">{left.program}</th>
+                    <td>{rank.format(left.closingRank)}</td>
+                    <td>{rank.format(right.closingRank)}</td>
+                    {contextsMatch && <td>{rank.format(Math.abs(left.closingRank - right.closingRank))}</td>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
+        </section>
+      )}
 
-          {/* VS Divider */}
-          <div style={{ width: "1px", height: "100%", background: "var(--border)", position: "relative" }}>
-            <div style={{
-              position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)",
-              background: "var(--surface)", padding: "10px", borderRadius: "50%",
-              fontWeight: 800, color: "var(--text-muted)", border: "1px solid var(--border)",
-              boxShadow: "var(--shadow-sm)"
-            }}>VS</div>
-          </div>
+      {colleges.map(college => <section key={college.id}>
+        <h2>{college.shortName || college.name} JoSAA {college.dataYear} cutoffs (Round {college.dataRound})</h2>
+        <p>Opening and closing ranks from {college.instituteType === "IIT" ? "JEE Advanced" : "JEE Main"}. Use the filters to find your branch, quota, and seat category.</p>
+        <CollegeCutoffTable cutoffs={college.cutoffs} typeColor="var(--brand)" />
+      </section>)}
 
-          {/* College 2 */}
-          <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: "0.75rem", fontWeight: 800, color: "#f59e0b", background: "#fef3c7", display: "inline-block", padding: "4px 10px", borderRadius: "10px", marginBottom: "0.5rem" }}>{c2Info.instituteType}</div>
-            <h3 style={{ fontSize: "1.2rem", fontWeight: 800, margin: "0 0 0.25rem", color: "var(--text)" }}>{c2Short}</h3>
-            <div style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginBottom: "1.5rem" }}>{c2Info.state}</div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-              <div>
-                <div style={{ fontSize: "0.75rem", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700 }}>Avg Package</div>
-                <div style={{ fontSize: "1.2rem", fontWeight: 800, color: "var(--text)" }}>{placement2?.avgPackage || "N/A"}</div>
-              </div>
-              <div>
-                <div style={{ fontSize: "0.75rem", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700 }}>Highest Package</div>
-                <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "var(--text)" }}>{placement2?.highestPackage || "N/A"}</div>
-              </div>
-              <div>
-                <div style={{ fontSize: "0.75rem", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700 }}>Course Fee</div>
-                <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "var(--text)" }}>₹{c2Info.courseFee}/yr</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Detailed Cutoffs */}
-        <h2 style={{ fontSize: "1.25rem", fontWeight: 800, marginBottom: "1rem", color: "var(--text)" }}>{c1Short} JoSAA {year1} Cutoffs (Round {round1})</h2>
-        <div style={{ marginBottom: "3rem" }}>
-          <CollegeCutoffTable cutoffs={cutoffs1} typeColor="#1a7350" />
-        </div>
-
-        <h2 style={{ fontSize: "1.25rem", fontWeight: 800, marginBottom: "1rem", color: "var(--text)" }}>{c2Short} JoSAA {year2} Cutoffs (Round {round2})</h2>
-        <div style={{ marginBottom: "3rem" }}>
-          <CollegeCutoffTable cutoffs={cutoffs2} typeColor="#ea580c" />
-        </div>
-
-        <CompareFAQs 
-          c1Short={c1Short}
-          c2Short={c2Short}
-          c1Name={c1Name}
-          c2Name={c2Name}
-          fee1={c1Info.courseFee}
-          fee2={c2Info.courseFee}
-          avgPackage1={placement1?.avgPackage}
-          avgPackage2={placement2?.avgPackage}
-          highestPackage1={placement1?.highestPackage}
-          highestPackage2={placement2?.highestPackage}
-          placementRate1={placement1?.placementRate}
-          placementRate2={placement2?.placementRate}
-        />
-        <AdmissionGuide name={c1Name} type={c1Info.instituteType} mode="comparison"
-          other={{ name: c2Name, type: c2Info.instituteType }}
-          links={[
-            { path: `/college/${id1}`, title: `All programs and fees at ${c1Short}` },
-            { path: `/college/${id2}`, title: `All programs and fees at ${c2Short}` },
-            ...getCampusCutoffLinks(id1).filter(guide => guide.year).slice(0, 3),
-            ...getCampusCutoffLinks(id2).filter(guide => guide.year).slice(0, 3),
-          ].filter((link, index, all) => all.findIndex(candidate => candidate.path === link.path) === index)} />
-      </main>
-    </div>
+      <CompareFAQs
+        c1Short={name1}
+        c2Short={name2}
+        fee1={annualFee(first)}
+        fee2={annualFee(second)}
+        avgPackage1={first.placement?.avgPackage}
+        avgPackage2={second.placement?.avgPackage}
+        highestPackage1={first.placement?.highestPackage}
+        highestPackage2={second.placement?.highestPackage}
+        placementRate1={first.placement?.placementRate}
+        placementRate2={second.placement?.placementRate}
+      />
+      <AdmissionGuide name={first.name} type={first.instituteType} mode="comparison"
+        other={{ name: second.name, type: second.instituteType }}
+        links={colleges.flatMap(college => [
+          { path: `/college/${college.id}`, title: `All programs at ${college.shortName || college.name}` },
+          ...getCampusCutoffLinks(college.id).filter(guide => guide.year).slice(0, 3),
+        ])} />
+      <section>
+        <h2>Get help choosing between {name1} and {name2}</h2>
+        <p>Share your JEE rank, seat category, branch preferences, and budget with Sayak. Use the one-on-one call to work through your options and build your JoSAA choice list.</p>
+        <BookCallButton inline label="Book a one-on-one call with Sayak" />
+      </section>
+    </main>
   );
 }

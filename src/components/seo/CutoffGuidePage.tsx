@@ -45,6 +45,8 @@ export async function renderCutoffGuide(props: Props, year?: 2026) {
   const rounds = guide.kind === "rounds";
   const base = year ? "/cutoffs/2026" : "/cutoffs";
   const alternate = all.get(year ? guide.path.replace("/2026/", "/") : guide.path.replace("/cutoffs/", "/cutoffs/2026/"));
+  const previous = rounds ? alternate?.rows.find(row => row.year === 2025) : undefined;
+  const matchingRounds = previous?.round === latest.round;
   const campusLinks = history ? [...all.values()].filter(item => item.year === year && item.kind !== "comparison" && item.rows[0].collegeId === latest.collegeId && item.path !== guide.path).slice(0, 4) : [];
   const change = getYearComparisons().get(`/cutoffs/2025-vs-2026/${guide.groupType?.toLowerCase()}/${program}`);
   const related = [...all.values()].filter(item => item.year === year && item.kind === "comparison" && item.path.endsWith("/" + program) && item.path !== guide.path);
@@ -100,6 +102,19 @@ export async function renderCutoffGuide(props: Props, year?: 2026) {
           </tbody>
         </table>
       </div>
+      {rounds && previous && alternate && (
+        <section>
+          <h2>{guide.branch} at {guide.group} in 2025 and 2026</h2>
+          <p>
+            The closing rank was <strong>{rank.format(previous.closingRank)}</strong> in 2025 Round {previous.round} and{" "}
+            <strong>{rank.format(latest.closingRank)}</strong> in 2026 Round {latest.round} for OPEN, gender-neutral, {pool} seats.{" "}
+            {matchingRounds
+              ? "Both figures are from the same numbered JoSAA round."
+              : "These figures come from different rounds, so the gap can reflect both round timing and year-to-year change."}
+          </p>
+          <Link href={alternate.path}>View the full cutoff history for {guide.branch} at {guide.group}</Link>
+        </section>
+      )}
       <AdmissionGuide name={guide.group} type={guide.groupType} branch={guide.branch} mode={guide.kind}
         links={[...(change ? [{ path: change.path, title: `${guide.branch} ranks in 2025 vs 2026` }] : []), ...(alternate ? [alternate] : []), ...campusLinks, ...related.slice(0, 4)]} />
       <h2>How to read these ranks</h2>
