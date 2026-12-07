@@ -50,6 +50,30 @@ interface CollegeWithFilteredBranches extends Omit<College, "branches"> {
 // Single source of truth for probability tier ordering (lower = better)
 const PROB_RANK: Record<string, number> = { high: 0, medium: 1, low: 2 };
 
+/**
+ * Degree type and duration are encoded in the program name, e.g.
+ * "Computer Science and Engineering (5 Years, Bachelor and Master of Technology (Dual Degree))".
+ * The `degree` field is not reliable here: the CSV parser falls back to "Bachelor of Technology"
+ * whenever a cell doesn't match its pattern, which drops the dual-degree marker.
+ */
+function classifyProgram(name: string, degree: string) {
+  const text = `${name} ${degree}`.toLowerCase();
+  const isFiveYears = /\b5 years\b|dual degree|integrated/.test(text);
+  const isBSc = /\b(bachelor|master)s? of science\b|\bb\.?sc\b/.test(text);
+  const isBTechMTech =
+    isFiveYears &&
+    !isBSc &&
+    /\btech/.test(text) &&
+    !/\bmba\b/.test(text) &&
+    /\bm\.?\s?tech\b|master(s)? (of|in) technology|dual degree/.test(text);
+  const isBE =
+    !isFiveYears &&
+    !isBSc &&
+    !/bachelor of design/.test(text) &&
+    /\btech|engineering|\bb\.?e\b/.test(text);
+  return { isFiveYears, isBSc, isBTechMTech, isBE };
+}
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = request.nextUrl;
@@ -214,10 +238,7 @@ export async function GET(request: NextRequest) {
       // Duration filter
       if (durationFilters.length > 0) {
         branches = branches.filter((b) => {
-          const isFiveYears =
-            b.degree.toLowerCase().includes("dual") ||
-            b.degree.toLowerCase().includes("integrated") ||
-            b.name.toLowerCase().includes("integrated");
+          const { isFiveYears } = classifyProgram(b.name, b.degree);
           if (durationFilters.includes("5 years") && isFiveYears) return true;
           if (durationFilters.includes("4 years") && !isFiveYears) return true;
           return false;
@@ -227,9 +248,10 @@ export async function GET(request: NextRequest) {
       // Degree type filter
       if (degreeFilters.length > 0) {
         branches = branches.filter((b) => {
-          if (degreeFilters.includes("B.Tech + M.Tech") && b.degree.toLowerCase().includes("dual")) return true;
-          if (degreeFilters.includes("B.Sc.") && b.degree.toLowerCase().includes("science")) return true;
-          if (degreeFilters.includes("B.E.") && b.degree.toLowerCase().includes("engineering") && !b.degree.toLowerCase().includes("dual")) return true;
+          const kind = classifyProgram(b.name, b.degree);
+          if (degreeFilters.includes("B.Tech + M.Tech") && kind.isBTechMTech) return true;
+          if (degreeFilters.includes("B.Sc.") && kind.isBSc) return true;
+          if (degreeFilters.includes("B.E.") && kind.isBE) return true;
           return false;
         });
       }
