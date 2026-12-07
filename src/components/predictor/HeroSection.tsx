@@ -8,7 +8,7 @@ export default function HeroSection() {
         <span className={styles.badgeHighlight}>2026 Data</span>
         <span className={styles.badgeText}>Historical JoSAA opening and closing ranks</span>
       </div>
-      <h1>JEE College Predictor 2027</h1>
+      <h2>Find colleges by JEE rank</h2>
       <p className={styles.heroSub}>
         Estimate your IIT options with a JEE Advanced rank and your NIT, IIIT and GFTI options with a JEE Main rank. Results use historical cutoffs to help you shortlist programs for JoSAA counselling.
       </p>

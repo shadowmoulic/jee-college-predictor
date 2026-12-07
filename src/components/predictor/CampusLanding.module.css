@@ -1,0 +1,52 @@
+.hero {
+  position: relative; isolation: isolate; display: grid; align-items: center;
+  min-height: min(690px, 82svh); color: #fff; background: #092a20; overflow: hidden;
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background: linear-gradient(90deg,#061e17 4%,rgb(6 30 23 / 86%) 36%,rgb(6 30 23 / 21%) 100%),
+    linear-gradient(0deg,#061e17,transparent 32%),
+    url("/iit-bombay-campus.jpg") center 47% / cover;
+  animation: campus-in 1.3s ease-out both;
+}
+.light {
+  position: absolute; z-index: -1; inset: -25%; pointer-events: none;
+  background: radial-gradient(ellipse at 35% 70%, rgb(100 255 154 / 23%), transparent 43%);
+  animation: sweep 8s ease-in-out 2 alternate both;
+}
+.hero::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(480px circle at var(--spot-x, 75%) var(--spot-y, 70%), rgb(149 255 176 / 20%), transparent 70%);
+}
+.copy { width: min(1240px, 100%); margin-inline: auto; padding: 5rem clamp(1.25rem, 6vw, 5rem); animation: arrive .85s .1s both; }
+.eyebrow { color: #b5f8c7; letter-spacing: .16em; font-size: .8rem; font-weight: 800; }
+.copy h1 { margin: .8rem 0 1.2rem; font-size: clamp(2.8rem, 8vw, 7.5rem); line-height: .98; letter-spacing: -.085em; }
+.copy h1 em { font-style: normal; color: #b5f8c7; }
+.copy p:not(.eyebrow) { max-width: 35rem; color: #e1ece5; font-size: clamp(1rem, 2vw, 1.2rem); }
+.actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.6rem; }
+.actions > a { background: #b5f8c7; color: #092a20; font-weight: 800; padding: .7rem 1rem; border-radius: 999px; }
+.credit { position: absolute; right: 1rem; bottom: .7rem; font-size: .72rem; color: #e1ece5; text-shadow: 0 1px 3px #000; }
+.credit a { color: inherit; text-decoration: underline; }
+.rail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; max-width: 1150px; margin: auto; padding: clamp(1.25rem, 5vw, 3rem); }
+.rail a { display: grid; gap: .45rem; padding: 1.15rem; border: 1px solid #c8ddd0; border-radius: 1rem; background: #f4fbf5; color: #133a29; transition: transform .25s, background .25s; }
+.rail a:hover { transform: translateY(-5px); background: #ddf3e3; }
+.rail span { font-size: .85rem; }
+@keyframes arrive { from { opacity: 0; transform: translateY(24px); } }
+@keyframes campus-in { from { transform: scale(1.08); } }
+@keyframes sweep { from { transform: translateX(-9%); } to { transform: translateX(12%); } }
+@supports (animation-timeline: view()) {
+  .rail a { animation: arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 95%; }
+}
+@media (max-width: 640px) {
+  .rail { grid-template-columns: 1fr; }
+  .hero::before { background-position: center, center, 61% center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero::after { display: none; }
+  .copy, .hero::before, .light, .rail a { animation: none; transition: none; }
+}
+
+.campusFeature { position: relative; display: grid; align-items: end; min-height: 250px; margin: 0; padding: clamp(1.25rem, 5vw, 3rem); background: linear-gradient(0deg,#061e17,transparent), url("/iit-bombay-night.jpg") center 60% / cover #092a20; color: white; }
+.campusFeature figcaption { max-width: 1150px; width: 100%; margin: auto auto 0; display: grid; gap: .35rem; }
+.campusFeature strong { font-size: clamp(1.3rem, 3vw, 2rem); }
+.campusFeature small a { color: inherit; text-decoration: underline; }

@@ -1,0 +1,22 @@
+.trigger {
+  display: inline-flex; align-items: center; gap: .55rem;
+  min-height: 42px; padding: .55rem 1rem; border: 1px solid #afc4b7;
+  border-radius: 999px; background: #f8fff9; color: #193f2d;
+  font: inherit; font-weight: 750; white-space: nowrap; cursor: pointer;
+}
+.trigger span { font-size: 1.3em; line-height: 1; }
+.dialog {
+  position: fixed; inset: 0; margin: auto; width: min(580px, calc(100% - 2rem));
+  max-height: min(680px, 84dvh); padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid #b4ccbc; border-radius: 22px; background: #fff; color: #143325;
+}
+.dialog::backdrop { background: rgb(5 25 16 / 75%); backdrop-filter: blur(5px); }
+.header { display: flex; align-items: center; justify-content: space-between; }
+.header h2 { margin: 0 0 .8rem; }
+.header button { min-width: 42px; min-height: 42px; font-size: 1.45rem; cursor: pointer; }
+.dialog input { width: 100%; padding: .8rem; border: 1px solid #779383; border-radius: .7rem; font: inherit; }
+.dialog p { margin: .8rem 0; color: #456253; }
+.dialog ul { list-style: none; padding: 0; margin: 0 0 1rem; }
+.dialog li a { display: grid; gap: .2rem; padding: .65rem; border-bottom: 1px solid #dde9e2; }
+.dialog a { color: #165638; }
+.dialog li a:hover, .dialog li a:focus-visible { background: #e7f5eb; }

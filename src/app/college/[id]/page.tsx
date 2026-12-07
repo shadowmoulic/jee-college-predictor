@@ -1,3 +1,4 @@
+import CollegeSearch from "@/components/layout/CollegeSearch";
 import { AdmissionGuide } from "@/components/seo/AdmissionGuide";
 import { getCampusCutoffLinks } from "@/lib/cutoff-guides";
 import Link from "next/link";
@@ -67,6 +68,7 @@ export default async function CollegeDetailPage({ params }: { params: Promise<{ 
         mainEntity: collegeEntity(id, data.name, data.shortName, data.state),
       }} />
       <Breadcrumbs items={[["Home", "/"], ["All Colleges", "/colleges"], [data.name, path]]} />
+      <div style={{ margin: "1rem auto", textAlign: "center" }}><CollegeSearch /></div>
 
       {/* Hero */}
       <div style={{

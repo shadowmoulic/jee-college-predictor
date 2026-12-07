@@ -6,6 +6,8 @@ import "./globals.css";
 import ChapterwiseBanner from "@/components/layout/ChapterwiseBanner";
 import Navbar from "@/components/layout/Navbar";
 import BookCallButton from "@/components/layout/BookCallButton";
+import { CollegeSearchProvider } from "@/components/layout/CollegeSearch";
+import { getJosaaColleges } from "@/lib/josaa-colleges";
 import Footer from "@/components/layout/Footer";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -38,6 +40,9 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const campuses = Array.from(getJosaaColleges(), ([id, [row]]) => ({
+    id, name: row.institute, short: row.instituteShort, state: row.state, type: row.instituteType,
+  }));
   return (
     <html lang="en">
       <body className={plusJakarta.className} suppressHydrationWarning>
@@ -56,11 +61,13 @@ export default function RootLayout({
             sameAs: [SITE_CREATOR.profile],
           },
         }} />
+        <CollegeSearchProvider campuses={campuses}>
         <Navbar />
         <ChapterwiseBanner />
         {children}
         <Footer />
         <BookCallButton />
+        </CollegeSearchProvider>
       </body>
     </html>
   );

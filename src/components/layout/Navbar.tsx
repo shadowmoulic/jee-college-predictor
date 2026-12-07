@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import CollegeSearch from "./CollegeSearch";
 import Link from "next/link";
 import styles from "./Navbar.module.css";
 
@@ -25,6 +26,7 @@ export default function Navbar() {
       </div>
 
       <div className={styles.navActions}>
+        <CollegeSearch compact />
         <a 
           href="https://tinyurl.com/SayakCall"
           target="_blank" 

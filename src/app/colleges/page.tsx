@@ -1,4 +1,5 @@
 import { getJosaaColleges } from "@/lib/josaa-colleges";
+import CollegeSearch from "@/components/layout/CollegeSearch";
 import Link from "next/link";
 import { Breadcrumbs, JsonLd } from "@/components/seo/JsonLd";
 import { collegeEntity, siteUrl } from "@/lib/site";
@@ -144,6 +145,7 @@ export default async function CollegesPage() {
           {colleges.length} institutes with official cutoff data, placement stats &amp; fees
         </p>
 
+        <div style={{ marginBottom: "1.25rem" }}><CollegeSearch /></div>
         {/* Stats row */}
         <div style={{
           display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap", maxWidth: 700, margin: "0 auto",

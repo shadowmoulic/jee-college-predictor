@@ -83,7 +83,7 @@
   letter-spacing: 0.01em;
 }
 
-.heroLeft h1 {
+.heroLeft h2 {
   font-size: var(--text-display);
   font-weight: 900;
   line-height: 1.02;

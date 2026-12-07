@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, FormEvent } from "react";
 import styles from "@/app/page.module.css";
+import CampusLanding from "./CampusLanding";
 import HeroSection from "@/components/predictor/HeroSection";
 import PredictorForm from "@/components/predictor/PredictorForm";
 import ResultsView from "@/components/predictor/ResultsView";
@@ -168,7 +169,8 @@ export default function PredictorPage() {
       {!isSubmitted ? (
         /* ─── FORM VIEW ─── */
         <>
-          <div className={styles.heroSection}>
+          <CampusLanding />
+          <div id="rank-predictor" style={{ scrollMarginTop: "90px" }} className={styles.heroSection}>
             <div className={styles.heroInner}>
               <HeroSection />
               <PredictorForm
