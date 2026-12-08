@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getJosaaData, getAvailableYears } from "@/lib/josaa-data";
 
+export const dynamic = "force-static";
+
 export async function GET() {
   const records = getJosaaData();
   const branches = [...new Set(records.map((r) => r.program))].sort();

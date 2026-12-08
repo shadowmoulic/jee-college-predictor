@@ -3,11 +3,14 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import styles from "./shortlist.module.css";
 
 type State = { enabled: boolean; signedIn?: boolean; colleges?: { id: string; name: string }[] };
 
-export default function Shortlist({ college }: { college?: string }) {
+export default function Shortlist() {
+  const collegeIds = useSearchParams().getAll("college");
+  const college = collegeIds.length === 1 ? collegeIds[0] : undefined;
   const [state, setState] = useState<State | null>(null);
   const [register, setRegister] = useState(false);
   const [busy, setBusy] = useState(false);
