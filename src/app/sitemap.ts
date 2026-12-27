@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: siteUrl("/") },
     { url: siteUrl("/colleges") },
+    { url: siteUrl("/colleges-by-rank") },
     { url: siteUrl("/cutoffs") },
     { url: siteUrl("/cutoffs/2026") },
     { url: siteUrl("/cutoffs/2025-vs-2026") },

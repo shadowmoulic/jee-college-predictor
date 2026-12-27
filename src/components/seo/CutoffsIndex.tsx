@@ -16,6 +16,7 @@ export function CutoffsIndex({ year }: { year?: 2026 }) {
       <Breadcrumbs items={[["Home", "/"], ["JoSAA Cutoff Explorer", path], ...(year ? [["JoSAA 2026", "/cutoffs/2026"] as [string, string]] : [])]} />
       <JsonLd data={{ "@type": "CollectionPage", name: year ? "JoSAA 2026 Cutoffs" : title, description: year ? `Opening and closing ranks from JoSAA 2026 ${get2026RoundLabel()}.` : description, url: siteUrl(year ? "/cutoffs/2026" : path) }} />
       <h1>{year ? "JoSAA 2026 Opening and Closing Ranks" : "JoSAA Cutoff Explorer"}</h1>
+      <p>Know your rank? <Link href="/colleges-by-rank">See worked JEE Main and Advanced examples</Link> or <Link href="/#rank-predictor">check your own seat pool</Link>. These branch tables use OPEN, gender-neutral seats with Other State quota for NITs and All India quota for the other groups shown.</p>
       {year ? <p>Compare the latest available tables or open a campus page to see how its ranks moved across {get2026RoundLabel()}. <Link href="/cutoffs">Compare with earlier years</Link>.</p>
         : <p><Link href="/cutoffs/2026">Browse JoSAA 2026 round-by-round cutoffs</Link>.</p>}
       <p>See which campuses offered your preferred B.Tech branch and compare the closing ranks from the same round. Open a campus history to see how its cutoff moved over time.</p>

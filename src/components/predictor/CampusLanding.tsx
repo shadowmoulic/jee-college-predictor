@@ -14,9 +14,9 @@ export default function CampusLanding() {
     }}>
       <div className={styles.light} aria-hidden="true" />
       <div className={styles.copy}>
-        <p className={styles.eyebrow}>JEE College Predictor 2027</p>
-        <h1 id="landing-heading">Your rank.<br /><em>Your next campus.</em></h1>
-        <p>Explore IITs, NITs, IIITs and GFTIs with historical JoSAA cutoffs. Start with your JEE Main or Advanced rank, or look up a college directly.</p>
+        <p className={styles.eyebrow}>Free tool for JEE Main &amp; Advanced</p>
+        <h1 id="landing-heading">JEE College<br /><em>Predictor 2027</em></h1>
+        <p>Enter your JEE Main rank for NITs, IIITs and GFTIs or your JEE Advanced rank for IITs. Compare your category, seat pool and state with JoSAA 2026 cutoffs to shortlist colleges for 2027.</p>
         <div className={styles.actions}>
           <a href="#rank-predictor">Predict my colleges ↓</a>
           <CollegeSearch />

@@ -11,6 +11,18 @@ interface FAQItem {
 
 const FAQ_ITEMS: FAQItem[] = [
   {
+    question: "Can I predict colleges with 95 or 98 percentile in JEE Main?",
+    answer: "This predictor needs a rank. The same percentile can correspond to different ranks across years. Wait for your published rank or try several possible ranks as scenarios. Entering 98 in the rank box would mean rank 98.",
+  },
+  {
+    question: "Which college can I get with a 50,000 rank in JEE Main?",
+    answer: "Select JEE Main and enter 50000 if that is your CRL for OPEN seats. Choose your state and seat pool, then compare branches. If you have a separate category rank, run a second check with the matching category. Keep the two lists separate.",
+  },
+  {
+    question: "Are these official JoSAA 2027 cutoffs?",
+    answer: "No. The tool uses 2026 ranks to help you plan. A past closing rank tells you where allotment ended in that round. Seats, preferences and the applicant pool can change in 2027.",
+  },
+  {
     question: "Which JEE exam should I select?",
     answer: "Select JEE Advanced to check IIT options. Select JEE Main to check NIT, IIIT and other JoSAA options in the predictor.",
   },
@@ -45,9 +57,9 @@ export default function FAQSection() {
       <div className={styles.container}>
         <div className={styles.header}>
           <span className={styles.badge}>FAQ</span>
-          <h2 className={styles.title}>Frequently Asked Questions</h2>
+          <h2 className={styles.title}>How to predict colleges by JEE rank</h2>
           <p className={styles.subtitle}>
-            Have questions about the JoSAA counseling process or how our predictor works? Find detailed answers below.
+            See <a style={{textDecoration:"underline"}} href="/colleges-by-rank">college examples by rank</a> or check the <a style={{textDecoration:"underline"}} href="/cutoffs/2026">2026 JoSAA cutoff tables</a>.
           </p>
         </div>
 
@@ -82,7 +94,7 @@ export default function FAQSection() {
                 <div
                   className={styles.faqBody}
                   style={{
-                    maxHeight: isOpen ? "300px" : "0",
+                    maxHeight: isOpen ? "60rem" : "0",
                     opacity: isOpen ? "1" : "0",
                   }}
                 >
